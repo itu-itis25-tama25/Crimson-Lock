@@ -1,0 +1,9 @@
+Crimson Lock - claude.ai surumu (kaynak dosyalar)
+
+index.html : uygulamanin tamami (head.html + app.js birlestirilmis hali)
+head.html  : sayfa iskeleti ve tum CSS
+app.js     : tum uygulama kodu (diller TR/EN/AR, siralama, gecis efektleri vb.)
+
+Not: Bu surum claude.ai'nin "db" ve "user" ozelliklerini kullanir; sadece claude.ai icinde
+yayinlandiginda calisir. Kendi bilgisayarinda/sunucunda calistirmak icin Flask+MySQL
+surumunu kullan (Crimson-Lock-MySQL.zip).

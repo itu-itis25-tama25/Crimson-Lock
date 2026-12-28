@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crimson Lock</title>
+<meta name="description" content="Crimson Lock: arkadaş grupları için ders çalışma yarışması. Her gün çalıştığın saat aralığını yaz, sıralamada yüksel, turu kazanan hediyeyi alsın.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* layout idea: one phone-width column, centered; black ground, crimson for the one thing that matters, cut corners on solid blocks */
+  --bg:#0A0A0B; --panel:#151518; --panel2:#1E1E22; --line:#2C2C31;
+  --text:#F4F4F5; --quiet:#A3A3AB; --crimson:#DC143C; --hot:#FF4D6D; --deep:#7A0A22;
+  --display:'Barlow Condensed','Arial Narrow',sans-serif;
+  --body:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:dark;
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font-family:var(--body);-webkit-text-size-adjust:100%}
+body{display:flex;justify-content:center}
+button,input{font-family:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+#app{width:100%;max-width:430px;min-height:100%;display:flex;flex-direction:column;position:relative;background:var(--bg)}
+@media (min-width:460px){#app{border-left:1px solid var(--line);border-right:1px solid var(--line)}}
+.screen{flex:1;display:flex;flex-direction:column;gap:16px;padding:calc(env(safe-area-inset-top) + 28px) 20px 28px;position:relative;overflow:hidden}
+.cut{clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%)}
+.cut10{clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%)}
+.cut16{clip-path:polygon(0 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%)}
+.h1{margin:0;font-family:var(--display);font-weight:800;font-style:italic;text-transform:uppercase;font-size:40px;line-height:1;letter-spacing:.01em}
+.h1.m{font-size:36px}
+.label{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--quiet)}
+.hint{font-size:13px;line-height:1.4;color:var(--quiet);margin:0}
+.btn{min-height:56px;border:0;display:flex;align-items:center;justify-content:center;gap:8px;font-family:var(--display);font-weight:800;font-size:21px;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;padding:0 20px;width:100%}
+.btn.red{background:var(--crimson);color:#fff}
+.btn.white{background:var(--text);color:var(--bg)}
+.btn.dark{background:var(--panel2);color:var(--text)}
+.btn.ghost{background:transparent;border:1.5px solid var(--text);color:var(--text);min-height:52px;font-size:19px;font-weight:700}
+.btn.sm{min-height:44px;width:auto;font-size:18px;padding:0 20px}
+.btn:active{filter:brightness(.9)}
+.top{display:flex;align-items:center;gap:8px;min-height:44px}
+.iconbtn{width:44px;height:44px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;color:var(--text);flex-shrink:0}
+.iconbtn.l{margin-left:-10px}.iconbtn.r{margin-right:-10px;margin-left:auto}
+.spacer{flex:1}
+.av{width:36px;height:36px;flex-shrink:0;background:var(--line);color:var(--text);font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center}
+.av.me{background:var(--crimson);color:#fff}
+.av.sm{width:28px;height:28px;font-size:12px}
+.av.lead{background:var(--text);color:var(--bg)}
+.av.more{background:var(--panel2);color:var(--quiet);font-size:11px}
+/* login */
+.login{background:var(--bg)}
+.bar1,.bar2{position:absolute;top:-60px;right:30px;height:900px;transform:rotate(17deg);transform-origin:top right;pointer-events:none}
+.bar1{width:16px;background:var(--crimson)}
+.bar2{width:4px;right:66px;background:var(--line)}
+.login .z{position:relative}
+.logo{display:flex;align-items:center;gap:10px}
+.logo b{font-family:var(--display);font-weight:800;font-style:italic;font-size:26px;letter-spacing:.04em;text-transform:uppercase}
+.seg{display:flex;gap:2px;margin-left:auto}
+.seg button{border:0;min-width:40px;height:36px;padding:0 12px;background:var(--panel2);color:var(--quiet);font-family:var(--display);font-weight:700;font-size:17px;letter-spacing:.06em}
+.seg button[aria-pressed=true]{background:var(--crimson);color:#fff}
+.hero{margin:36px 0 0;font-family:var(--display);font-weight:800;font-style:italic;text-transform:uppercase;font-size:clamp(60px,21vw,88px);line-height:.9;letter-spacing:.005em}
+.hero span{display:block}.hero .red{color:var(--crimson)}
+.sub{margin:6px 0 0;max-width:260px;font-size:16px;line-height:1.5;color:var(--quiet)}
+.stack{display:flex;flex-direction:column;gap:12px}
+.fine{margin:4px 0 0;font-size:12px;line-height:1.5;color:var(--quiet);text-align:center}
+/* groups */
+.card{display:flex;flex-direction:column;gap:12px;width:100%;text-align:left;border:0;padding:16px;background:var(--panel)}
+.card.lead{background:var(--crimson);color:#fff}
+.card .t{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.card .n{font-family:var(--display);font-weight:700;font-size:26px;text-transform:none;letter-spacing:.02em;line-height:1}
+.card .m{font-size:13px;color:var(--quiet);margin-top:4px}
+.card.lead .m{color:#fff}
+.card .rk{font-family:var(--display);font-weight:800;font-style:italic;font-size:48px;line-height:.9;color:var(--hot)}
+.card.lead .rk{color:#fff}.card.low .rk{color:var(--quiet)}
+.card .b{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--quiet)}
+.card.lead .b{color:#fff}
+.avs{display:flex;gap:4px}
+.card.lead .av{background:var(--bg);color:#fff}.card.lead .av.me{background:#fff;color:var(--bg)}
+.nav{position:sticky;bottom:0;display:flex;height:76px;padding:8px 24px calc(env(safe-area-inset-bottom) + 12px);background:#0F0F11;border-top:1px solid var(--line);z-index:5}
+.nav button{flex:1;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--quiet);font-size:12px;font-weight:500}
+.nav button[aria-current=page]{color:var(--hot);font-weight:600}
+.empty{padding:24px 0;color:var(--quiet);font-size:15px;line-height:1.5}
+/* forms */
+.tabs{display:flex;gap:6px}
+.tabs button{flex:1;height:48px;border:0;background:var(--panel2);color:var(--quiet);font-family:var(--display);font-weight:700;font-size:19px;letter-spacing:.08em;text-transform:uppercase}
+.tabs button[aria-selected=true]{background:var(--crimson);color:#fff}
+.field{display:flex;flex-direction:column;gap:6px}
+.inp{height:54px;border:0;border-bottom:2px solid var(--line);background:var(--panel);padding:0 16px;font-family:var(--display);font-weight:700;font-size:24px;letter-spacing:.02em;text-transform:none;width:100%;border-radius:0}
+.inp:focus{border-bottom-color:var(--crimson);outline:none}
+.inp.time{height:60px;font-size:34px;font-weight:800;text-transform:none;border-bottom-width:3px}
+.inp.code{letter-spacing:.14em;text-transform:uppercase}
+.pills{display:flex;gap:8px}
+.pill{flex:1;height:48px;border:0;background:var(--panel2);color:var(--text);font-family:var(--display);font-weight:700;font-size:20px;letter-spacing:.05em}
+.pill[aria-pressed=true]{background:var(--crimson);color:#fff}
+.codebox{background:var(--panel);padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.codebox b{display:block;font-family:var(--display);font-weight:800;font-size:30px;letter-spacing:.14em;color:var(--hot)}
+.err{color:var(--hot);font-size:14px;margin:0;min-height:20px}
+/* ranking */
+.count{background:var(--crimson);color:#fff;padding:16px 20px;display:flex;flex-direction:column;gap:6px}
+.count .k{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+.count .v{font-family:var(--display);font-weight:800;font-style:italic;font-size:58px;line-height:.95;text-transform:uppercase}
+.count .g{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;border-top:1px solid #F2A0B0;padding-top:10px;margin-top:4px}
+.board{display:flex;flex-direction:column;gap:2px}
+.row{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--panel)}
+.row.me{background:var(--crimson);color:#fff}
+.row .rk{width:34px;font-family:var(--display);font-weight:800;font-style:italic;font-size:34px;line-height:1;color:var(--quiet)}
+.row.first .rk{color:var(--hot)}.row.me .rk{color:#fff}
+.row .mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.row .nm{font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .tr{height:5px;background:var(--line)}
+.row.me .tr{background:var(--deep)}
+.row .tr i{display:block;height:5px;background:#6B6B73}
+.row.first .tr i{background:var(--text)}.row.me .tr i{background:#fff}
+.row .tm{width:96px;text-align:right;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.textbtn{border:0;background:transparent;color:var(--quiet);font-size:13px;text-decoration:underline;text-underline-offset:3px;padding:10px;align-self:center}
+.bottom{margin-top:auto;display:flex;flex-direction:column;gap:6px;padding-top:8px}
+/* add time */
+.days{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x proximity}
+.day{flex:0 0 50px;height:64px;border:0;background:var(--panel2);color:var(--text);font-size:12px;font-weight:500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;scroll-snap-align:start}
+.day b{font-family:var(--display);font-size:24px;font-weight:700;line-height:1}
+.day[aria-pressed=true]{background:var(--crimson);color:#fff;font-weight:600}
+.times{display:flex;gap:12px}
+.times .field{flex:1}
+.sum{background:var(--panel2);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sum b{font-family:var(--display);font-weight:800;font-style:italic;font-size:30px;color:var(--hot)}
+.entry{background:var(--panel);padding:8px 16px;display:flex;align-items:center;justify-content:space-between}
+.entry b{font-family:var(--display);font-size:22px;font-weight:700;letter-spacing:.03em}
+.entry .r{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--quiet)}
+.entry button{width:44px;height:44px;border:0;background:transparent;color:var(--quiet);display:flex;align-items:center;justify-content:center;margin-right:-12px}
+/* winner */
+.win .slab{position:absolute;top:-40px;left:-70px;width:200px;height:700px;background:var(--crimson);transform:rotate(17deg);transform-origin:top left;opacity:.9;pointer-events:none}
+.win .z{position:relative}
+.win .big{margin:0;font-family:var(--display);font-weight:800;font-style:italic;text-transform:uppercase;font-size:clamp(64px,24vw,100px);line-height:.9;word-break:break-word}
+.win .tt{font-family:var(--display);font-weight:800;font-style:italic;font-size:34px}
+.gift{background:var(--text);color:var(--bg);padding:12px 18px;margin-top:6px}
+.gift .label{color:var(--deep)}
+.gift b{display:block;font-family:var(--display);font-size:28px;font-weight:800;text-transform:none;letter-spacing:.02em}
+.win .row{padding:10px 16px}
+.win .row .rk{font-size:26px;width:30px}
+/* profile */
+.me-head{display:flex;align-items:center;gap:16px}
+.me-head .big{width:72px;height:72px;background:var(--crimson);color:#fff;font-family:var(--display);font-style:italic;font-weight:800;font-size:44px;display:flex;align-items:center;justify-content:center}
+.me-head b{font-family:var(--display);font-size:30px;font-weight:800;text-transform:none;letter-spacing:.02em;line-height:1;display:block}
+.sec{display:flex;flex-direction:column;gap:8px}
+.list{display:flex;flex-direction:column;gap:2px}
+.item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;background:var(--panel);font-size:16px;border:0;width:100%;text-align:left}
+.item.danger{color:var(--hot);font-weight:500}
+.sw{width:52px;height:30px;border:0;background:var(--line);padding:3px;display:flex;justify-content:flex-start;flex-shrink:0}
+.sw i{display:block;width:24px;height:24px;background:#fff}
+.sw[aria-checked=true]{background:var(--crimson);justify-content:flex-end}
+.seg.pf{margin-left:0}.seg.pf button{font-size:16px;padding:0 14px}
+/* sheet + toast */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:20;display:flex;justify-content:center;align-items:flex-end}
+.sheet{width:100%;max-width:430px;background:var(--panel);padding:20px 20px calc(env(safe-area-inset-bottom) + 20px);display:flex;flex-direction:column;gap:14px;border-top:3px solid var(--crimson)}
+.sheet .h1{font-size:30px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--text);color:var(--bg);font-weight:600;font-size:14px;padding:10px 18px;z-index:30}
+.srt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.nu{text-transform:none!important}
+.banner{margin:0;background:var(--panel2);border-left:3px solid var(--crimson);padding:10px 12px;font-size:13px;line-height:1.45;color:var(--quiet)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function () {
+  'use strict';
+  var DAY = 864e5, HOUR = 36e5;
+  var LKEY = 'crimsonlock-lang';
+  var MON = { tr: ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'], en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] };
+  var WD = { tr: ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'], en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] };
+
+  var I = {
+    tr: {
+      l1: 'Kilitlen.', l2: 'Çalış.', l3: 'Kazan.',
+      sub: 'Turlar boyunca süreni yaz, sıralamada yüksel, tepedeki hediyeyi alsın.',
+      yourName: 'Takma adın', namePh: 'Adın', startBtn: 'Başla', nameReq: 'Önce bir ad yaz.',
+      terms: 'Adın ve girdiğin süreler, aynı gruptaki arkadaşların tarafından görülebilir.',
+      loading: 'Yükleniyor…', slow: 'Sunucuya ulaşılamıyor. Bağlantını kontrol et, bekliyorum…',
+      noDb: 'Sunucuya ulaşılamadı. İnternetini kontrol et, bağlantı gelince sayfa kendiliğinden açılır.',
+      noWrite: 'Yazma iznin yok. Sayfanın sahibinden seni "Katkıda bulunan" (Contributor) olarak eklemesini iste. Şimdilik sadece izleyebilirsin.',
+      errWrite: 'Kaydedilemedi, tekrar dene.', wait: 'Veriler yükleniyor, birkaç saniye sonra tekrar dene.',
+      myGroups: 'Gruplarım', add: '+ Yeni', joinInvite: 'Davet koduyla katıl', prize: 'Hediye',
+      tabGroups: 'Gruplar', tabProfile: 'Profil', noGroups: 'Henüz grubun yok. Yeni bir grup kur ya da davet koduyla katıl.',
+      newGroup: 'Yeni grup', create: 'Grup kur', join: 'Koda katıl', gName: 'Grup adı', roundLen: 'Tur süresi',
+      roundHint: 'Tur kurduğun gün başlar, bitince yenisi kendiliğinden açılır.',
+      gPrize: 'Kazananın hediyesi', prizeHint: 'Hediyeyi grup kendi arasında verir, uygulama ödeme almaz.',
+      invite: 'Davet kodu', copy: 'Kopyala', copied: 'Kod kopyalandı', createBtn: 'Grubu kur',
+      joinBtn: 'Gruba katıl', joinHint: 'Arkadaşının verdiği kodu yaz. Örnek: KX7-4PQ', joinErr: 'Bu kodla bir grup bulunamadı. Kodu kontrol et.', joinDup: 'Bu gruba zaten üyesin.',
+      defName: 'Yeni grup', defPrize: 'Kahve ısmarlama',
+      winnerGets: 'Kazanana: ', you: ' (sen)', addTime: 'Süre ekle', prevRound: 'Geçen turun sonucu', back: 'Geri', close: 'Kapat',
+      whichDay: 'Hangi gün?', range: 'Çalıştığın saat aralığı', start: 'Başlangıç', end: 'Bitiş', rangeLen: 'Bu aralığın süresi',
+      addedToday: 'Bugün eklenenler', addedOn: 'Eklenenler', none: 'Bu gün için henüz aralık yok.', noLimit: 'Süre sınırı yok. Grup arkadaşların girdiğin aralıkları görebilir.',
+      save: 'Kaydet', errOrder: 'Bitiş saati başlangıçtan sonra olmalı.', errOverlap: 'Bu aralık, o gün kaydettiğin başka bir aralıkla çakışıyor. Aynı süre iki kez eklenemez.', saved: 'Kaydedildi', delRange: 'Aralığı sil',
+      ended: 'bitti', winner: 'KAZANAN', noWinner: 'Bu turda kimse süre girmedi.',
+      profile: 'Profil', account: 'HESAP', accNote: 'Kullanıcı adınla giriş yaptın.',
+      editName: 'Adı düzenle', lang: 'Dil', leave: 'Gruptan ayrıl', nameLbl: 'Adın', cancel: 'Vazgeç',
+      leaveTitle: 'Hangi gruptan ayrılacaksın?', leaveBtn: 'Ayrıl', left: 'Gruptan ayrıldın', leaveNote: 'Ayrılırsan o gruptaki girdiğin süreler silinir.',
+      members: 'üye', userLbl: 'Kullanıcı adı', passLbl: 'Şifre', loginBtn: 'Giriş yap', registerBtn: 'Kayıt ol', signout: 'Çıkış yap',
+      errCreds: 'Kullanıcı adı veya şifre yanlış.', errTaken: 'Bu kullanıcı adı alınmış.', errNameFmt: '2–20 karakter yaz: harf, rakam, boşluk, nokta veya tire.', errPass: 'Şifre en az 6 karakter olmalı.', errTooMany: 'Çok fazla deneme. Birkaç dakika sonra tekrar dene.', errNet: 'Sunucuya ulaşılamadı.', errFull: 'Sınıra ulaşıldı (grup veya üye sayısı).'
+    },
+    en: {
+      l1: 'Lock in.', l2: 'Study.', l3: 'Win.',
+      sub: 'Log your time every round, climb the ranking, and the top spot wins the prize.',
+      yourName: 'Your nickname', namePh: 'Your name', startBtn: 'Start', nameReq: 'Write a name first.',
+      terms: 'Your name and the times you log are visible to the friends in your groups.',
+      loading: 'Loading…', slow: 'Cannot reach the server. Check your connection, still waiting…',
+      noDb: 'Cannot reach the server. Check your connection, the page opens by itself when it is back.',
+      noWrite: 'You cannot write data. Ask the page owner to add you as a Contributor. For now you can only watch.',
+      errWrite: 'Could not save, try again.', wait: 'Data is still loading, try again in a few seconds.',
+      myGroups: 'My groups', add: '+ New', joinInvite: 'Join with invite code', prize: 'Prize',
+      tabGroups: 'Groups', tabProfile: 'Profile', noGroups: 'No groups yet. Create a new one or join with an invite code.',
+      newGroup: 'New group', create: 'Create', join: 'Join', gName: 'Group name', roundLen: 'Round length',
+      roundHint: 'A round starts the day you create it, and the next one opens automatically when it ends.',
+      gPrize: 'Winner\'s prize', prizeHint: 'The group hands out the prize itself. The app takes no payment.',
+      invite: 'Invite code', copy: 'Copy', copied: 'Code copied', createBtn: 'Create group',
+      joinBtn: 'Join group', joinHint: 'Type the code your friend gave you. Example: KX7-4PQ', joinErr: 'No group found with this code. Check the code.', joinDup: 'You are already in this group.',
+      defName: 'New group', defPrize: 'Coffee treat',
+      winnerGets: 'Winner gets: ', you: ' (you)', addTime: 'Add time', prevRound: 'Last round result', back: 'Back', close: 'Close',
+      whichDay: 'Which day?', range: 'Time range you studied', start: 'Start', end: 'End', rangeLen: 'Length of this range',
+      addedToday: 'Added today', addedOn: 'Added', none: 'No ranges for this day yet.', noLimit: 'No time limit. Your group can see the ranges you enter.',
+      save: 'Save', errOrder: 'The end time must be after the start time.', errOverlap: 'This range overlaps another range you saved that day. The same time cannot be added twice.', saved: 'Saved', delRange: 'Delete range',
+      ended: 'ended', winner: 'WINNER', noWinner: 'Nobody logged time in this round.',
+      profile: 'Profile', account: 'ACCOUNT', accNote: 'You are signed in with your username.',
+      editName: 'Edit name', lang: 'Language', leave: 'Leave group', nameLbl: 'Your name', cancel: 'Cancel',
+      leaveTitle: 'Which group do you want to leave?', leaveBtn: 'Leave', left: 'You left the group', leaveNote: 'If you leave, the times you logged in that group are deleted.',
+      members: 'members', userLbl: 'Username', passLbl: 'Password', loginBtn: 'Sign in', registerBtn: 'Sign up', signout: 'Sign out',
+      errCreds: 'Wrong username or password.', errTaken: 'This username is taken.', errNameFmt: 'Use 2–20 characters: letters, digits, spaces, dots or dashes.', errPass: 'The password must have at least 6 characters.', errTooMany: 'Too many attempts. Try again in a few minutes.', errNet: 'Cannot reach the server.', errFull: 'Limit reached (groups or members).'
+    }
+  };
+
+  /* ---------- state ---------- */
+  var lang = 'en';
+  try { lang = (navigator.language || '').toLowerCase().indexOf('tr') === 0 ? 'tr' : 'en'; } catch (e0) { /* keep en */ }
+  try { var sl = window.localStorage.getItem(LKEY); if (sl === 'tr' || sl === 'en') { lang = sl; } } catch (e1) { /* ignore */ }
+
+  var uid = null, authed = false, loaded = false, netErr = false, shownNet = false, lastState = '';
+  var me = { data: { name: '', groups: [], e: {} } };
+  var G = {}, M = {};
+  var S = { screen: 'boot', gid: null };
+  var ui = { createTab: 'create', cName: '', cDays: 14, cPrize: '', joinCode: '', joinErr: '', day: '', startT: '14:00', endT: '16:30', err: '', sheet: null, winner: null, authTab: 'login', user: '', pass: '', busy: false };
+
+  /* ---------- helpers ---------- */
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function dayKeyOf(ms) { var d = new Date(ms); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function keyToMs(k) { var p = k.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]).getTime(); }
+  function addDays(ms, n) { var d = new Date(ms); return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n).getTime(); }
+  function todayKey() { return dayKeyOf(Date.now()); }
+  function toMin(hhmm) { var p = String(hhmm || '').split(':'); if (p.length < 2) { return NaN; } return (+p[0]) * 60 + (+p[1]); }
+  function hm(min) { return pad(Math.floor(min / 60)) + ':' + pad(min % 60); }
+  function fd(min) {
+    var h = Math.floor(min / 60), m = min % 60;
+    if (lang === 'tr') { return h === 0 ? m + ' dk' : h + ' sa ' + pad(m) + ' dk'; }
+    return h === 0 ? m + ' min' : h + ' h ' + pad(m) + ' min';
+  }
+  function t(k) { return I[lang][k]; }
+  var RE_DAY = /^\d{4}-\d{2}-\d{2}$/, RE_TIME = /^([01]\d|2[0-3]):[0-5]\d$/, RE_CODE = /^[A-Z0-9]{3}-[A-Z0-9]{3}$/;
+  function validItem(it) { return !!it && typeof it === 'object' && typeof it.i === 'string' && RE_DAY.test(it.d) && RE_TIME.test(it.s) && RE_TIME.test(it.e); }
+  function cleanName(n) { return typeof n === 'string' ? n.replace(/\s+/g, ' ').trim().slice(0, 20) : ''; }
+  /* names stay as typed: a lowercase i or ı is never turned into I or İ */
+  function initial(n) {
+    var c = String(n).trim().charAt(0) || '?';
+    return esc((c === 'i' || c === 'ı' || c === 'İ' || c === 'I') ? c : c.toUpperCase());
+  }
+
+  /* ---------- data shaping (shared data is untrusted) ---------- */
+  function normGroup(gid, d) {
+    if (!d || typeof d !== 'object' || typeof d.start !== 'string' || !RE_DAY.test(d.start)) { return null; }
+    var days = (d.days === 7 || d.days === 14 || d.days === 30) ? d.days : 14;
+    return { id: gid, name: String(d.name || '').slice(0, 28) || '?', prize: String(d.prize || '').slice(0, 32), days: days, start: d.start };
+  }
+  function normUser(gid, m) {
+    var items = (m && Array.isArray(m.items)) ? m.items.filter(validItem) : [];
+    return { id: String(m && m.id), name: cleanName(m && m.name), items: items };
+  }
+
+  /* ---------- rounds ---------- */
+  function dayIdx(g, key) { return Math.round((keyToMs(key) - keyToMs(g.start)) / DAY); }
+  function roundOf(g, key) { var i = dayIdx(g, key); return i < 0 ? 0 : Math.floor(i / g.days) + 1; }
+  function curRound(g) { return Math.max(1, roundOf(g, todayKey())); }
+  function roundStartMs(g, r) { return addDays(keyToMs(g.start), (r - 1) * g.days); }
+  function left(g, r) {
+    var ms = addDays(keyToMs(g.start), r * g.days) - Date.now(); if (ms < 0) { ms = 0; }
+    return { d: Math.floor(ms / DAY), h: Math.floor((ms % DAY) / HOUR) };
+  }
+  function range(g, r) {
+    var a = new Date(roundStartMs(g, r)), b = new Date(addDays(roundStartMs(g, r), g.days - 1)), mo = MON[lang];
+    if (lang === 'tr') { return a.getMonth() === b.getMonth() ? a.getDate() + '–' + b.getDate() + ' ' + mo[b.getMonth()] : a.getDate() + ' ' + mo[a.getMonth()] + ' – ' + b.getDate() + ' ' + mo[b.getMonth()]; }
+    return a.getMonth() === b.getMonth() ? mo[a.getMonth()] + ' ' + a.getDate() + '–' + b.getDate() : mo[a.getMonth()] + ' ' + a.getDate() + ' – ' + mo[b.getMonth()] + ' ' + b.getDate();
+  }
+  function members(gid) {
+    var list = (M[gid] || []).slice(), has = list.some(function (u) { return u.id === uid; });
+    if (!has && me.data.groups.indexOf(gid) >= 0) { list.push({ id: uid, name: me.data.name, items: (me.data.e[gid] || []) }); }
+    return list;
+  }
+  function standings(gid, round) {
+    var g = G[gid]; if (!g) { return []; }
+    var rows = members(gid).map(function (u) {
+      var min = 0, byDay = {};
+      u.items.forEach(function (it) {
+        if (roundOf(g, it.d) !== round) { return; }
+        var a = toMin(it.s), b = toMin(it.e); if (b > a) { (byDay[it.d] = byDay[it.d] || []).push([a, b]); }
+      });
+      /* overlapping or repeated ranges on one day count once */
+      Object.keys(byDay).forEach(function (day) {
+        var iv = byDay[day].sort(function (x, y) { return x[0] - y[0]; }), cs = iv[0][0], ce = iv[0][1];
+        for (var k = 1; k < iv.length; k++) {
+          if (iv[k][0] <= ce) { ce = Math.max(ce, iv[k][1]); } else { min += ce - cs; cs = iv[k][0]; ce = iv[k][1]; }
+        }
+        min += ce - cs;
+      });
+      return { id: u.id, name: u.name || '?', min: min, days: Object.keys(byDay).length, me: u.id === uid };
+    });
+    rows.sort(function (a, b) { return (b.min - a.min) || (b.days - a.days) || a.name.localeCompare(b.name); });
+    rows.forEach(function (r, i) { r.rank = i + 1; });
+    return rows;
+  }
+  function myRow(gid, round) { return standings(gid, round).filter(function (x) { return x.me; })[0] || { rank: 1, min: 0 }; }
+  function curG() { return G[S.gid] || null; }
+
+  /* ---------- icons ---------- */
+  var IC = {
+    back: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
+    close: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    plus: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+    trash: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
+    gift: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4"/><path d="M12 8v13M5 12v8h14v-8M12 8c-2-4-6-4-6-1.5S10 8 12 8zm0 0c2-4 6-4 6-1.5S14 8 12 8z"/></svg>',
+    groups: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17.5 14c2.4 0 4 1.7 4 4.5"/></svg>',
+    user: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/></svg>',
+    chev: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#A3A3AB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
+    lock: '<svg width="30" height="34" viewBox="0 0 30 34" aria-hidden="true"><path d="M7 15V10a8 8 0 0116 0v5" fill="none" stroke="#F4F4F5" stroke-width="3.5"/><path d="M2 15h26v17H2z" fill="#DC143C"/><path d="M13 21h4v6h-4z" fill="#0A0A0B"/></svg>',
+    crown: '<svg width="48" height="32" viewBox="0 0 44 30" aria-hidden="true"><path d="M4 26L2 8l11 8 9-12 9 12 11-8-2 18z" fill="#F4F4F5"/></svg>'
+  };
+
+  function langSeg(cls) {
+    return '<div class="seg ' + (cls || '') + '" role="group" aria-label="' + esc(t('lang')) + '">' +
+      '<button data-act="lang" data-v="tr" aria-pressed="' + (lang === 'tr') + '">' + (cls === 'pf' ? 'Türkçe' : 'TR') + '</button>' +
+      '<button data-act="lang" data-v="en" aria-pressed="' + (lang === 'en') + '">' + (cls === 'pf' ? 'English' : 'EN') + '</button></div>';
+  }
+  function navBar(cur) {
+    return '<nav class="nav" aria-label="Menu">' +
+      '<button data-act="go" data-v="groups"' + (cur === 'groups' ? ' aria-current="page"' : '') + '>' + IC.groups + t('tabGroups') + '</button>' +
+      '<button data-act="go" data-v="profile"' + (cur === 'profile' ? ' aria-current="page"' : '') + '>' + IC.user + t('tabProfile') + '</button></nav>';
+  }
+  function banner() { return netErr ? '<p class="banner" role="status">' + esc(t('errNet')) + '</p>' : ''; }
+
+  /* ---------- screens ---------- */
+  function logoRow() { return '<div class="z logo">' + IC.lock + '<b>Crimson Lock</b>' + langSeg('') + '</div>'; }
+  function vBoot() {
+    return '<main class="screen login"><div class="bar1"></div><div class="bar2"></div>' + logoRow() +
+      '<div class="spacer"></div><p class="z sub" role="status">' + esc(ui.slow ? t('slow') : t('loading')) + '</p><div class="spacer"></div></main>';
+  }
+  function vNoDb() {
+    return '<main class="screen login"><div class="bar1"></div><div class="bar2"></div>' + logoRow() +
+      '<div class="spacer"></div><p class="z sub" role="alert">' + esc(t('noDb')) + '</p><div class="spacer"></div></main>';
+  }
+  function vLogin() {
+    var reg = ui.authTab === 'register';
+    return '<main class="screen login"><div class="bar1"></div><div class="bar2"></div>' + logoRow() +
+      '<h1 class="z hero"><span>' + t('l1') + '</span><span>' + t('l2') + '</span><span class="red">' + t('l3') + '</span></h1>' +
+      '<p class="z sub">' + t('sub') + '</p><div class="spacer"></div>' +
+      '<div class="z tabs" role="tablist"><button class="cut10" role="tab" data-act="atab" data-v="login" aria-selected="' + !reg + '">' + t('loginBtn') + '</button><button class="cut10" role="tab" data-act="atab" data-v="register" aria-selected="' + reg + '">' + t('registerBtn') + '</button></div>' +
+      '<div class="z field"><label class="label" for="uName">' + t('userLbl') + '</label><input class="inp" id="uName" data-field="user" maxlength="20" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" value="' + esc(ui.user) + '"></div>' +
+      '<div class="z field"><label class="label" for="uPass">' + t('passLbl') + '</label><input class="inp" id="uPass" type="password" data-field="pass" maxlength="100" autocomplete="' + (reg ? 'new-password' : 'current-password') + '" value="' + esc(ui.pass) + '"><p class="err" id="aErr" role="alert"></p></div>' +
+      '<div class="z stack"><button class="btn red cut" data-act="auth">' + (reg ? t('registerBtn') : t('loginBtn')) + '</button></div>' +
+      '<p class="z fine">' + t('terms') + '</p></main>';
+  }
+
+  function vGroups() {
+    var h = '<main class="screen"><div class="top"><h1 class="h1">' + t('myGroups') + '</h1><button class="btn red sm cut10" style="margin-left:auto" data-act="newgroup">' + t('add') + '</button></div>' + banner();
+    var gs = me.data.groups.filter(function (id) { return G[id]; });
+    if (!gs.length) { h += '<p class="empty">' + t('noGroups') + '</p>'; }
+    gs.forEach(function (gid) {
+      var g = G[gid], r = curRound(g), mr = myRow(gid, r), l = left(g, r), first = mr.rank === 1 && mr.min > 0, low = mr.rank > 2;
+      var dayWord = lang === 'tr' ? 'gün' : (l.d === 1 ? 'day' : 'days');
+      var meta = lang === 'tr'
+        ? 'Tur ' + r + ' · ' + l.d + ' ' + dayWord + ' kaldı · Sen ' + fd(mr.min)
+        : 'Round ' + r + ' · ' + l.d + ' ' + dayWord + ' left · You ' + fd(mr.min);
+      var ms = members(gid), avs = '';
+      ms.slice(0, 3).forEach(function (m) { avs += '<span class="av sm' + (m.id === uid && !first ? ' me' : '') + '">' + initial(m.name || '?') + '</span>'; });
+      if (ms.length > 3) { avs += '<span class="av sm more">+' + (ms.length - 3) + '</span>'; }
+      h += '<button class="card cut16' + (first ? ' lead' : '') + (low ? ' low' : '') + '" data-act="open" data-id="' + esc(gid) + '">' +
+        '<div class="t"><div><div class="n">' + esc(g.name) + '</div><div class="m">' + esc(meta) + '</div></div><div class="rk">' + pad(mr.rank) + '</div></div>' +
+        '<div class="b"><div class="avs">' + avs + '</div><span>' + t('prize') + ': ' + esc(g.prize) + '</span></div></button>';
+    });
+    h += '<button class="btn ghost" data-act="joinfirst">' + t('joinInvite') + '</button><div class="spacer"></div></main>' + navBar('groups');
+    return h;
+  }
+
+  function vCreate() {
+    var c = ui.createTab === 'create';
+    var h = '<main class="screen"><div class="top"><button class="iconbtn l" data-act="go" data-v="groups" aria-label="' + t('back') + '">' + IC.back + '</button><h1 class="h1 m">' + t('newGroup') + '</h1></div>' + banner() +
+      '<div class="tabs" role="tablist"><button class="cut10" role="tab" data-act="ctab" data-v="create" aria-selected="' + c + '">' + t('create') + '</button><button class="cut10" role="tab" data-act="ctab" data-v="join" aria-selected="' + !c + '">' + t('join') + '</button></div>';
+    if (c) {
+      h += '<div class="field"><label class="label" for="cName">' + t('gName') + '</label><input class="inp" id="cName" data-field="cName" maxlength="28" autocomplete="off" placeholder="' + esc(t('defName')) + '" value="' + esc(ui.cName) + '"></div>' +
+        '<div class="field"><span class="label">' + t('roundLen') + '</span><div class="pills">';
+      [7, 14, 30].forEach(function (n) {
+        h += '<button class="pill cut10" data-act="cdays" data-v="' + n + '" aria-pressed="' + (ui.cDays === n) + '">' + n + (lang === 'tr' ? ' GÜN' : ' DAYS') + '</button>';
+      });
+      h += '</div><p class="hint">' + t('roundHint') + '</p></div>' +
+        '<div class="field"><label class="label" for="cPrize">' + t('gPrize') + '</label><input class="inp" id="cPrize" data-field="cPrize" maxlength="32" autocomplete="off" placeholder="' + esc(t('defPrize')) + '" value="' + esc(ui.cPrize) + '"><p class="hint">' + t('prizeHint') + '</p></div>' +
+        '<div class="spacer"></div><button class="btn red cut" data-act="create">' + t('createBtn') + '</button>';
+    } else {
+      h += '<div class="field"><label class="label" for="jCode">' + t('invite') + '</label><input class="inp code" id="jCode" data-field="joinCode" maxlength="7" autocomplete="off" autocapitalize="characters" placeholder="XXX-XXX" value="' + esc(ui.joinCode) + '"><p class="hint">' + t('joinHint') + '</p><p class="err" id="jErr" role="alert">' + (ui.joinErr ? esc(t(ui.joinErr)) : '') + '</p></div>' +
+        '<div class="spacer"></div><button class="btn red cut" data-act="join">' + t('joinBtn') + '</button>';
+    }
+    return h + '</main>';
+  }
+
+  function vRanking() {
+    var g = curG(); if (!g) { return vGroups(); }
+    var r = curRound(g), st = standings(g.id, r), top = (st[0] && st[0].min) || 1, l = left(g, r);
+    var cd = lang === 'tr' ? l.d + ' gün ' + l.h + ' sa' : l.d + ' d ' + l.h + ' h';
+    var h = '<main class="screen"><div class="top"><button class="iconbtn l" data-act="go" data-v="groups" aria-label="' + t('back') + '">' + IC.back + '</button><h1 class="h1 m nu">' + esc(g.name) + '</h1></div>' + banner() +
+      '<div class="count cut16"><span class="k">' + (lang === 'tr' ? 'Tur ' : 'Round ') + r + ' · ' + range(g, r) + '</span><span class="v">' + cd + '</span>' +
+      '<div class="g">' + IC.gift + '<span>' + t('winnerGets') + '<span class="nu">' + esc(g.prize) + '</span></span></div></div>' +
+      '<div class="codebox cut10"><div><span class="label">' + t('invite') + '</span><b>' + esc(g.id) + '</b></div><button class="btn dark sm cut10" data-act="copy" data-id="' + esc(g.id) + '">' + t('copy') + '</button></div><div class="board">';
+    st.forEach(function (x) {
+      var pct = Math.max(2, Math.round(x.min / top * 100));
+      h += '<div class="row' + (x.me ? ' me' : '') + (x.rank === 1 && x.min > 0 ? ' first' : '') + '"><span class="rk">' + pad(x.rank) + '</span><span class="av' + (x.me ? '' : (x.rank === 1 && x.min > 0 ? ' lead' : '')) + '" style="' + (x.me ? 'background:#0A0A0B;color:#fff' : '') + '">' + initial(x.name) + '</span>' +
+        '<div class="mid"><span class="nm">' + esc(x.name) + (x.me ? t('you') : '') + '</span><div class="tr"><i style="width:' + pct + '%"></i></div></div><span class="tm">' + fd(x.min) + '</span></div>';
+    });
+    h += '</div><div class="bottom">' + (r > 1 ? '<button class="textbtn" data-act="prev">' + t('prevRound') + '</button>' : '') + '<button class="btn red cut" data-act="addtime">' + IC.plus + t('addTime') + '</button></div></main>';
+    return h;
+  }
+
+  function myItems(gid) { return (me.data.e[gid] || []); }
+  function entriesHtml(g) {
+    var list = myItems(g.id).filter(function (e) { return e.d === ui.day; }).sort(function (a, b) { return toMin(a.s) - toMin(b.s); });
+    if (!list.length) { return '<p class="hint">' + t('none') + '</p>'; }
+    var h = '<div class="list">';
+    list.forEach(function (e) {
+      h += '<div class="entry"><b>' + esc(e.s) + '–' + esc(e.e) + '</b><div class="r"><span>' + fd(Math.max(0, toMin(e.e) - toMin(e.s))) + '</span><button data-act="del" data-id="' + esc(e.i) + '" aria-label="' + t('delRange') + '">' + IC.trash + '</button></div></div>';
+    });
+    return h + '</div>';
+  }
+  function durText() { var d = toMin(ui.endT) - toMin(ui.startT); return (d > 0) ? fd(d) : '—'; }
+  function vAdd() {
+    var g = curG(); if (!g) { return vGroups(); }
+    var r = curRound(g), todayMs = keyToMs(todayKey()), tk = todayKey(), chips = '';
+    var first = Math.min(todayMs, Math.max(roundStartMs(g, r), addDays(todayMs, -6)));
+    if (!ui.day || keyToMs(ui.day) < first || keyToMs(ui.day) > todayMs) { ui.day = tk; }
+    for (var ms = first; ms <= todayMs; ms = addDays(ms, 1)) {
+      var k = dayKeyOf(ms), d = new Date(ms);
+      chips += '<button class="day' + (k === ui.day ? ' cut10' : '') + '" data-act="day" data-v="' + k + '" aria-pressed="' + (k === ui.day) + '"><span>' + WD[lang][d.getDay()] + '</span><b>' + d.getDate() + '</b></button>';
+    }
+    var td = new Date(todayMs), note = lang === 'tr'
+      ? 'Bugün: ' + td.getDate() + ' ' + MON.tr[td.getMonth()] + '. Turun önceki günlerine de ekleyebilirsin.'
+      : 'Today: ' + MON.en[td.getMonth()] + ' ' + td.getDate() + '. You can also add time to earlier days of the round.';
+    return '<main class="screen"><div class="top"><h1 class="h1">' + t('addTime') + '</h1><button class="iconbtn r" data-act="go" data-v="ranking" aria-label="' + t('close') + '">' + IC.close + '</button></div>' + banner() +
+      '<div class="field"><span class="label">' + t('whichDay') + '</span><div class="days">' + chips + '</div><p class="hint">' + esc(note) + '</p></div>' +
+      '<div class="field"><span class="label">' + t('range') + '</span><div class="times">' +
+      '<div class="field"><label class="hint" for="tS">' + t('start') + '</label><input class="inp time" id="tS" type="time" step="60" data-field="startT" value="' + esc(ui.startT) + '"></div>' +
+      '<div class="field"><label class="hint" for="tE">' + t('end') + '</label><input class="inp time" id="tE" type="time" step="60" data-field="endT" value="' + esc(ui.endT) + '"></div></div>' +
+      '<div class="sum cut10"><span class="label">' + t('rangeLen') + '</span><b id="dur">' + durText() + '</b></div><p class="err" id="terr" role="alert">' + (ui.err ? esc(t(ui.err)) : '') + '</p></div>' +
+      '<div class="field"><span class="label" id="eh">' + (ui.day === tk ? t('addedToday') : t('addedOn')) + '</span><div id="entries">' + entriesHtml(g) + '</div></div>' +
+      '<p class="hint">' + t('noLimit') + '</p><div class="spacer"></div><button class="btn red cut" data-act="savetime">' + t('save') + '</button></main>';
+  }
+
+  function vWinner() {
+    var w = ui.winner, g = w && G[w.gid]; if (!g) { return vGroups(); }
+    var st = standings(w.gid, w.round), win = st[0];
+    var head = '<main class="screen win"><div class="slab"></div>' +
+      '<div class="z top"><span class="label" style="color:#F4F4F5"><span class="nu">' + esc(g.name) + '</span> · ' + (lang === 'tr' ? 'Tur ' + w.round + ' ' + t('ended') : 'Round ' + w.round + ' ' + t('ended')) + '</span><button class="iconbtn r" data-act="go" data-v="ranking" aria-label="' + t('close') + '">' + IC.close + '</button></div>';
+    if (!win || !win.min) {
+      return head + '<div class="z stack" style="padding-top:6px;align-items:flex-start">' + IC.crown + '<h1 class="big" style="font-size:44px">' + esc(t('noWinner')) + '</h1></div><div class="spacer"></div><button class="btn red cut z" data-act="go" data-v="ranking">' + t('close') + '</button></main>';
+    }
+    var h = head + '<div class="z stack" style="gap:4px;padding-top:6px;align-items:flex-start">' + IC.crown + '<span class="label" style="color:#fff;margin-top:8px;letter-spacing:.14em">' + t('winner') + '</span><h1 class="big nu">' + esc(win.name) + '</h1><span class="tt">' + fd(win.min) + '</span></div>' +
+      '<div class="z gift cut"><span class="label">' + t('prize') + '</span><b>' + esc(g.prize) + '</b></div><div class="z board">';
+    st.slice(1).forEach(function (x) {
+      h += '<div class="row' + (x.me ? ' me' : '') + '"><span class="rk">' + pad(x.rank) + '</span><span class="nm" style="flex:1;font-size:15px;font-weight:600">' + esc(x.name) + (x.me ? t('you') : '') + '</span><span style="font-size:14px;font-weight:600">' + fd(x.min) + '</span></div>';
+    });
+    return h + '</div><div class="spacer"></div><button class="btn red cut z" data-act="go" data-v="ranking">' + t('close') + '</button></main>';
+  }
+
+  function vProfile() {
+    var nm = me.data.name || '?';
+    return '<main class="screen"><h1 class="h1">' + t('profile') + '</h1>' + banner() +
+      '<div class="me-head"><span class="big cut">' + initial(nm) + '</span><div><b>' + esc(nm) + '</b><span class="hint">' + esc(t('accNote')) + '</span></div></div>' +
+      '<div class="sec"><span class="label">' + t('account') + '</span><div class="list">' +
+      '<button class="item" data-act="sheet" data-v="name"><span>' + t('editName') + '</span>' + IC.chev + '</button>' +
+      '<div class="item"><span>' + t('lang') + '</span>' + langSeg('pf') + '</div>' +
+      '<button class="item danger" data-act="sheet" data-v="leave"><span>' + t('leave') + '</span>' + IC.chev + '</button></div></div>' +
+      '<button class="btn ghost" data-act="signout">' + t('signout') + '</button>' +
+      '<p class="hint">' + t('terms') + '</p><div class="spacer"></div></main>' + navBar('profile');
+  }
+
+  function vSheet() {
+    if (ui.sheet === 'name') {
+      return '<div class="scrim" data-act="scrim"><div class="sheet" role="dialog" aria-modal="true"><h2 class="h1">' + t('editName') + '</h2>' +
+        '<div class="field"><label class="label" for="nameIn">' + t('nameLbl') + '</label><input class="inp" id="nameIn" maxlength="20" autocomplete="off" value="' + esc(me.data.name) + '"></div>' +
+        '<div class="stack"><button class="btn red cut" data-act="savename">' + t('save') + '</button><button class="btn ghost" data-act="sheet" data-v="">' + t('cancel') + '</button></div></div></div>';
+    }
+    if (ui.sheet === 'leave') {
+      var h = '<div class="scrim" data-act="scrim"><div class="sheet" role="dialog" aria-modal="true"><h2 class="h1">' + t('leaveTitle') + '</h2><div class="list">';
+      var gs = me.data.groups.filter(function (id) { return G[id]; });
+      if (!gs.length) { h += '<p class="hint">' + t('noGroups') + '</p>'; }
+      gs.forEach(function (gid) { h += '<div class="item"><span>' + esc(G[gid].name) + '</span><button class="btn dark sm cut10" data-act="leave" data-id="' + esc(gid) + '">' + t('leaveBtn') + '</button></div>'; });
+      return h + '</div><p class="hint">' + t('leaveNote') + '</p><button class="btn ghost" data-act="sheet" data-v="">' + t('cancel') + '</button></div></div>';
+    }
+    return '';
+  }
+
+  /* ---------- render ---------- */
+  var app = document.getElementById('app');
+  function render(keepScroll) {
+    document.documentElement.lang = lang;
+    var v = { boot: vBoot, nodb: vNoDb, login: vLogin, groups: vGroups, create: vCreate, ranking: vRanking, add: vAdd, winner: vWinner, profile: vProfile }[S.screen] || vGroups;
+    var y = window.pageYOffset || 0;
+    app.innerHTML = v() + vSheet();
+    if (ui.sheet === 'name') { var n = document.getElementById('nameIn'); if (n) { n.focus(); n.select(); } }
+    if (keepScroll) { window.scrollTo(0, y); } else { window.scrollTo(0, 0); var sc = document.scrollingElement; if (sc) { sc.scrollTop = 0; } }
+  }
+  /* data arrived or the clock ticked: redraw only screens without text fields, so typing is never interrupted */
+  function refresh() {
+    if (ui.sheet) { return; }
+    if (['boot', 'nodb', 'groups', 'ranking', 'winner', 'profile'].indexOf(S.screen) < 0) { return; }
+    render(true);
+  }
+  function go(screen) { S.screen = screen; ui.sheet = null; render(); }
+  function toast(msg) {
+    var d = document.createElement('div'); d.className = 'toast cut10'; d.setAttribute('role', 'status'); d.textContent = msg; document.body.appendChild(d);
+    setTimeout(function () { if (d.parentNode) { d.parentNode.removeChild(d); } }, 2200);
+  }
+  function genCode() {
+    var c = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', s = '', i;
+    for (i = 0; i < 3; i++) { s += c.charAt(Math.floor(Math.random() * c.length)); }
+    s += '-';
+    for (i = 0; i < 3; i++) { s += c.charAt(Math.floor(Math.random() * c.length)); }
+    return s;
+  }
+
+  /* ---------- server ---------- */
+  function api(method, path, body) {
+    var opt = { method: method, credentials: 'same-origin', headers: {} };
+    if (method !== 'GET') { opt.headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify(body || {}); }
+    return fetch(path, opt).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, status: r.status, data: j || {} }; });
+    }, function () { return { ok: false, status: 0, data: {} }; });
+  }
+  function errKey(r) {
+    if (r.status === 0) { return 'errNet'; }
+    return { bad_creds: 'errCreds', taken: 'errTaken', bad_name: 'errNameFmt', bad_pass: 'errPass', too_many: 'errTooMany', overlap: 'errOverlap', bad_range: 'errOrder', not_found: 'joinErr', already: 'joinDup', limit: 'errFull' }[r.data.error] || 'errWrite';
+  }
+  function applyState(st) {
+    uid = String(st.me.id);
+    var groups = [], e = {};
+    G = {}; M = {};
+    (st.groups || []).forEach(function (raw) {
+      var gid = String(raw.code), g = normGroup(gid, raw);
+      if (!g || !RE_CODE.test(gid)) { return; }
+      G[gid] = g; groups.push(gid);
+      M[gid] = (raw.members || []).map(function (m) { return normUser(gid, m); });
+      M[gid].forEach(function (u) { if (u.id === uid) { e[gid] = u.items; } });
+    });
+    me.data = { name: cleanName(st.me.name), groups: groups, e: e };
+  }
+  function loadState() {
+    return api('GET', '/api/state').then(function (r) {
+      if (r.status === 401) { authed = false; netErr = false; r.changed = false; return r; }
+      if (!r.ok || !r.data || !r.data.me) { netErr = true; r.changed = false; return r; }
+      netErr = false; authed = true;
+      var sig = JSON.stringify(r.data);
+      r.changed = sig !== lastState;
+      if (r.changed) { lastState = sig; applyState(r.data); }
+      return r;
+    });
+  }
+  function toLogin() { ui.authTab = 'login'; ui.pass = ''; authed = false; loaded = true; lastState = ''; G = {}; M = {}; me.data = { name: '', groups: [], e: {} }; S.screen = 'login'; ui.sheet = null; render(); }
+  /* after a write: reload the state, or go back to the login screen if the session ended */
+  function afterWrite(r, okFn) {
+    if (r.status === 401) { toLogin(); return Promise.resolve(false); }
+    if (!r.ok) { toast(t(errKey(r))); return Promise.resolve(false); }
+    return loadState().then(function () { if (okFn) { okFn(r); } return true; });
+  }
+  function poll() {
+    if (document.hidden || ui.busy || S.screen === 'login' || S.screen === 'boot') { return; }
+    loadState().then(function (r) {
+      if (S.screen === 'nodb') {
+        if (r.ok) { S.screen = 'groups'; render(); } else if (r.status === 401) { toLogin(); }
+        return;
+      }
+      if (!authed) { toLogin(); return; }
+      if (r.changed || netErr !== shownNet) { shownNet = netErr; refresh(); }
+    });
+  }
+  function setAuthErr(msg) { var e = document.getElementById('aErr'); if (e) { e.textContent = msg; } }
+
+  /* ---------- events ---------- */
+  document.addEventListener('click', function (ev) {
+    var el = ev.target.closest('[data-act]'); if (!el) { return; }
+    var act = el.getAttribute('data-act'), v = el.getAttribute('data-v'), id = el.getAttribute('data-id');
+    if (act === 'scrim') { if (ev.target === el) { ui.sheet = null; render(true); } return; }
+    switch (act) {
+      case 'lang': lang = v; try { window.localStorage.setItem(LKEY, v); } catch (e2) { /* ignore */ } render(true); break;
+      case 'atab': ui.authTab = v; render(true); break;
+      case 'auth': {
+        if (ui.busy) { break; }
+        var un = cleanName(ui.user);
+        ui.busy = true; setAuthErr('');
+        api('POST', ui.authTab === 'register' ? '/api/register' : '/api/login', { name: un, password: ui.pass }).then(function (r) {
+          if (!r.ok) { ui.busy = false; setAuthErr(t(errKey(r))); return; }
+          ui.pass = '';
+          return loadState().then(function (r2) {
+            ui.busy = false;
+            if (r2.ok) { loaded = true; S.screen = 'groups'; render(); } else { setAuthErr(t('errNet')); }
+          });
+        });
+        break;
+      }
+      case 'signout': api('POST', '/api/logout', {}).then(function () { toLogin(); }); break;
+      case 'go': go(v); break;
+      case 'open': S.gid = id; ui.day = todayKey(); go('ranking'); break;
+      case 'newgroup': ui.createTab = 'create'; ui.joinErr = ''; go('create'); break;
+      case 'joinfirst': ui.createTab = 'join'; ui.joinErr = ''; go('create'); break;
+      case 'ctab': ui.createTab = v; ui.joinErr = ''; render(true); break;
+      case 'cdays': ui.cDays = +v; render(true); break;
+      case 'copy': {
+        var done = function () { toast(t('copied') + ': ' + id); };
+        try { navigator.clipboard.writeText(id).then(done, function () { toast(t('invite') + ': ' + id); }); } catch (e3) { toast(t('invite') + ': ' + id); }
+        break;
+      }
+      case 'create': {
+        if (ui.busy) { break; }
+        ui.busy = true;
+        api('POST', '/api/groups', { name: ui.cName.trim() || t('defName'), prize: ui.cPrize.trim() || t('defPrize'), days: ui.cDays, start: todayKey() }).then(function (r) {
+          return afterWrite(r, function (r1) {
+            S.gid = r1.data.code; ui.cName = ''; ui.cPrize = ''; ui.day = todayKey(); go('ranking'); toast(t('invite') + ': ' + r1.data.code);
+          });
+        }).then(function () { ui.busy = false; });
+        break;
+      }
+      case 'join': {
+        if (ui.busy) { break; }
+        var jc = ui.joinCode.trim().toUpperCase();
+        var jerr = function (k) { ui.joinErr = k; var je = document.getElementById('jErr'); if (je) { je.textContent = t(k); } };
+        if (!RE_CODE.test(jc)) { jerr('joinErr'); break; }
+        if (me.data.groups.indexOf(jc) >= 0) { jerr('joinDup'); break; }
+        ui.busy = true;
+        api('POST', '/api/join', { code: jc }).then(function (r) {
+          if (r.status === 404 || r.status === 409) { jerr(errKey(r)); return false; }
+          return afterWrite(r, function (r1) { S.gid = r1.data.code; ui.joinCode = ''; ui.joinErr = ''; ui.day = todayKey(); go('ranking'); });
+        }).then(function () { ui.busy = false; });
+        break;
+      }
+      case 'addtime': ui.err = ''; ui.day = todayKey(); go('add'); break;
+      case 'day': ui.day = v; ui.err = ''; render(true); break;
+      case 'savetime': {
+        var gg2 = curG(), dd = toMin(ui.endT) - toMin(ui.startT);
+        if (!gg2 || ui.busy) { break; }
+        var showErr = function (k) { ui.err = k; var er = document.getElementById('terr'); if (er) { er.textContent = t(k); } };
+        if (!(dd > 0)) { showErr('errOrder'); break; }
+        var s1 = toMin(ui.startT), e1 = toMin(ui.endT);
+        if (myItems(gg2.id).some(function (x) { return x.d === ui.day && s1 < toMin(x.e) && e1 > toMin(x.s); })) { showErr('errOverlap'); break; }
+        ui.busy = true;
+        api('POST', '/api/entries', { code: gg2.id, day: ui.day, s: ui.startT, e: ui.endT }).then(function (r) {
+          if (r.status === 409 || r.status === 400) { showErr(errKey(r)); return false; }
+          return afterWrite(r, function () { ui.err = ''; render(true); toast(t('saved') + ': ' + fd(dd)); });
+        }).then(function () { ui.busy = false; });
+        break;
+      }
+      case 'del': {
+        api('DELETE', '/api/entries/' + encodeURIComponent(id), {}).then(function (r) { return afterWrite(r, function () { render(true); }); });
+        break;
+      }
+      case 'prev': { var gp = curG(); if (gp) { ui.winner = { gid: gp.id, round: curRound(gp) - 1 }; go('winner'); } break; }
+      case 'sheet': ui.sheet = v || null; render(true); break;
+      case 'savename': {
+        var ni = document.getElementById('nameIn'), nv = cleanName(ni ? ni.value : '');
+        if (!nv) { break; }
+        api('POST', '/api/me', { name: nv }).then(function (r) {
+          if (!r.ok && r.status !== 401) { toast(t(errKey(r))); return false; }
+          ui.sheet = null; return afterWrite(r, function () { render(true); });
+        });
+        break;
+      }
+      case 'leave': {
+        ui.sheet = null;
+        api('POST', '/api/leave', { code: id }).then(function (r) {
+          return afterWrite(r, function () { if (S.gid === id) { S.gid = null; } render(true); toast(t('left')); });
+        });
+        break;
+      }
+      default: break;
+    }
+  });
+  document.addEventListener('input', function (ev) {
+    var el = ev.target, f = el.getAttribute && el.getAttribute('data-field'); if (!f) { return; }
+    ui[f] = f === 'joinCode' ? el.value.toUpperCase() : el.value;
+    if (f === 'joinCode') { el.value = ui.joinCode; ui.joinErr = ''; var je = document.getElementById('jErr'); if (je) { je.textContent = ''; } }
+    if (f === 'startT' || f === 'endT') {
+      var du = document.getElementById('dur'); if (du) { du.textContent = durText(); }
+      ui.err = ''; var te = document.getElementById('terr'); if (te) { te.textContent = ''; }
+    }
+    if (f === 'user' || f === 'pass') { setAuthErr(''); }
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Enter') { return; }
+    var el = ev.target, f = el.getAttribute && el.getAttribute('data-field');
+    if (f === 'user' || f === 'pass') { ev.preventDefault(); var b = document.querySelector('[data-act=auth]'); if (b) { b.click(); } }
+  });
+
+  /* ---------- start ---------- */
+  render();
+  loadState().then(function (r) {
+    loaded = true;
+    if (r.status === 401) { S.screen = 'login'; } else if (r.ok) { S.screen = 'groups'; } else { S.screen = 'nodb'; }
+    render();
+  });
+  setInterval(poll, 15000);
+  setInterval(refresh, 60000);
+})();
+</script>
+</body>
+</html>
