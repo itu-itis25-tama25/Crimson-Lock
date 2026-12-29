@@ -606,7 +606,7 @@ html[lang=ar] .inp.code{text-transform:uppercase!important;letter-spacing:.14em!
   function vWinner() {
     var w = ui.winner, demo = !!(w && w.demo), back = demo ? 'profile' : 'ranking', g = demo ? { name: t('demoGroup'), prize: t('demoPrize') } : (w && G[w.gid]); if (!g) { return vGroups(); }
     var st = demo ? [{ id: uid, rank: 1, name: me.data.name || '?', min: 252, me: true }, { id: 'd2', rank: 2, name: 'Abi', min: 215 }, { id: 'd3', rank: 3, name: 'Can', min: 130 }] : standings(w.gid, w.round), win = st[0], tops = st.filter(function (x) { return x.rank === 1; }), tied = win && win.min > 0 && tops.length > 1;
-    var wkey = (demo ? 'demo' : w.gid) + ':' + w.round, wfx = !!(win && win.min > 0 && ui.wfx !== wkey && fxOn());
+    var wkey = (demo ? 'demo' : w.gid) + ':' + w.round, wfx = !!(win && win.min > 0 && ui.wfx !== wkey && winnerEffectsOn());
     var head = '<main class="screen win' + (wfx ? ' fx' : '') + '" data-wkey="' + esc(wkey) + '"><div class="slab"></div>' +
       '<div class="z top"><span class="label" style="color:#F4F4F5"><span class="nu">' + esc(g.name) + '</span> · ' + (lang === 'tr' ? 'Tur ' + w.round + ' ' + t('ended') : lang === 'ar' ? t('ended') + ' الجولة ' + w.round : 'Round ' + w.round + ' ' + t('ended')) + '</span><button class="iconbtn r" data-act="go" data-v="' + back + '" aria-label="' + t('close') + '">' + IC.close + '</button></div>';
     if (!win || !win.min) {
@@ -752,9 +752,13 @@ html[lang=ar] .inp.code{text-transform:uppercase!important;letter-spacing:.14em!
   }
   /* crimson slash wipe between screens; skipped for reduced motion, first screen, same screen */
   var wiping = false;
-  /* fx choice: 'on' / 'off' set in Profile; until then follow the device's reduce-motion setting */
+  // Transitions start on. Keep the device motion preference for winner effects.
   function osReduced() { try { return !window.matchMedia || window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return true; } }
-  function fxOn() { var v = null; try { v = window.localStorage.getItem(FXKEY); } catch (e) { /* ignore */ } return v === 'on' ? !!window.matchMedia : v === 'off' ? false : !osReduced(); }
+  function winnerEffectsOn() { var v = null; try { v = window.localStorage.getItem(FXKEY); } catch (e) { /* ignore */ } return v === 'on' ? !!window.matchMedia : v === 'off' ? false : !osReduced(); }
+  function fxOn() {
+    try { return window.localStorage.getItem(FXKEY) !== 'off'; }
+    catch (e) { return true; }
+  }
   function motionOK() { return fxOn(); }
   /* synthesized sound: whoosh while the stripe crosses, thunk + click when the lock closes (no audio files) */
   var actx = null;
